@@ -1,0 +1,234 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Kantin Informatika API Documentation",
+        "description": "Dokumentasi API untuk aplikasi Kantin Informatika (Laravel Backend)",
+        "contact": {
+            "email": "admin@kantin-informatika.local"
+        },
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "/",
+            "description": "API Server Saat Ini"
+        }
+    ],
+    "paths": {
+        "/api/menus": {
+            "get": {
+                "tags": [
+                    "Menus"
+                ],
+                "summary": "Dapatkan daftar semua menu",
+                "description": "Mengembalikan semua menu kantin dengan opsi filter kategori",
+                "operationId": "getMenuList",
+                "parameters": [
+                    {
+                        "name": "kategori",
+                        "in": "query",
+                        "description": "Filter kategori menu (makanan / minuman / semua)",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "semua",
+                                "makanan",
+                                "minuman"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Berhasil mengambil daftar menu"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Menus"
+                ],
+                "summary": "Tambah menu baru",
+                "description": "Menyimpan menu baru ke database",
+                "operationId": "storeMenu",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "nama",
+                                    "harga",
+                                    "kategori"
+                                ],
+                                "properties": {
+                                    "nama": {
+                                        "type": "string",
+                                        "example": "Nasi Goreng Spesial"
+                                    },
+                                    "harga": {
+                                        "type": "integer",
+                                        "example": 15000
+                                    },
+                                    "kategori": {
+                                        "type": "string",
+                                        "example": "makanan",
+                                        "enum": [
+                                            "makanan",
+                                            "minuman"
+                                        ]
+                                    },
+                                    "tersedia": {
+                                        "type": "boolean",
+                                        "example": true
+                                    },
+                                    "catatan": {
+                                        "type": "string",
+                                        "example": "Pedas manis",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Menu berhasil ditambahkan"
+                    },
+                    "422": {
+                        "description": "Validasi gagal"
+                    }
+                }
+            }
+        },
+        "/api/menus/{id}": {
+            "get": {
+                "tags": [
+                    "Menus"
+                ],
+                "summary": "Dapatkan detail satu menu",
+                "description": "Mengembalikan data satu menu berdasarkan ID",
+                "operationId": "getMenuById",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID Menu",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Berhasil mengambil detail menu"
+                    },
+                    "404": {
+                        "description": "Menu tidak ditemukan"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Menus"
+                ],
+                "summary": "Perbarui data menu",
+                "description": "Mengupdate menu yang ada berdasarkan ID",
+                "operationId": "updateMenu",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID Menu yang akan diperbarui",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "nama": {
+                                        "type": "string",
+                                        "example": "Es Teh Manis Jumbo"
+                                    },
+                                    "harga": {
+                                        "type": "integer",
+                                        "example": 5000
+                                    },
+                                    "kategori": {
+                                        "type": "string",
+                                        "example": "minuman",
+                                        "enum": [
+                                            "makanan",
+                                            "minuman"
+                                        ]
+                                    },
+                                    "tersedia": {
+                                        "type": "boolean",
+                                        "example": true
+                                    },
+                                    "catatan": {
+                                        "type": "string",
+                                        "example": "Gula sedikit",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Menu berhasil diperbarui"
+                    },
+                    "404": {
+                        "description": "Menu tidak ditemukan"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Menus"
+                ],
+                "summary": "Hapus menu",
+                "description": "Menghapus menu berdasarkan ID",
+                "operationId": "deleteMenu",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID Menu yang akan dihapus",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Menu berhasil dihapus"
+                    },
+                    "404": {
+                        "description": "Menu tidak ditemukan"
+                    }
+                }
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Menus",
+            "description": "Operasi CRUD Menu Kantin Informatika"
+        }
+    ]
+}
