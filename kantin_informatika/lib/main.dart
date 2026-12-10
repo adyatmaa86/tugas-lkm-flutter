@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-// import 'data_dummy.dart';
-import 'menu.dart';
-import 'halaman_rinci_menu.dart';
-import 'halaman_tentang.dart';
-import 'halaman_utama.dart';
-import 'galat_api.dart';
-import 'jalur.dart';
-import 'keranjang_state.dart';
-import 'layanan_api.dart';
-import 'widget/kartu_galat.dart';
-import 'widget/pesan_kosong.dart';
+// import 'model/data_dummy.dart';
+import 'model/menu.dart';
+import 'ui/halaman_rinci_menu.dart';
+import 'ui/halaman_tentang.dart';
+import 'ui/halaman_utama.dart';
+import 'service/galat_api.dart';
+import 'ui/jalur.dart';
+import 'provider/keranjang_state.dart';
+import 'service/layanan_api.dart';
+import 'ui/widget/kartu_galat.dart';
+import 'ui/widget/pesan_kosong.dart';
 
 enum KeadaanMuat { awal, memuat, berhasil, gagal }
 

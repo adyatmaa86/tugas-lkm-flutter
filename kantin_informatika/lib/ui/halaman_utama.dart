@@ -4,8 +4,8 @@ import 'halaman_keranjang.dart';
 import 'halaman_rinci_menu.dart';
 import 'jalur.dart';
 import 'lencana_keranjang.dart';
-import 'main.dart';
-import 'menu.dart';
+import '../main.dart';
+import '../model/menu.dart';
 
 class HalamanUtama extends StatefulWidget {
   const HalamanUtama({super.key});

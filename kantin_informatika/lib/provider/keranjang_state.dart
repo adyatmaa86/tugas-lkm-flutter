@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
-import 'item_keranjang.dart';
-import 'menu.dart';
+import '../model/item_keranjang.dart';
+import '../model/menu.dart';
 
 class KeranjangState extends ChangeNotifier {
   static const int batasPorsiPerMenu = 10;

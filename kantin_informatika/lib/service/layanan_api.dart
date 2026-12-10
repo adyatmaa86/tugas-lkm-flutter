@@ -3,10 +3,10 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'galat_api.dart';
-import 'konfigurasi.dart';
-import 'menu.dart';
-import 'model/draft_pesanan.dart';
-import 'model/pesanan.dart';
+import '../konfigurasi.dart';
+import '../model/menu.dart';
+import '../model/draft_pesanan.dart';
+import '../model/pesanan.dart';
 
 class LayananApi {
   Future<http.Response> _kirim(

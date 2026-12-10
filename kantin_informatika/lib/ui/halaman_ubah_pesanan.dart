@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'menu.dart';
+import '../model/menu.dart';
 
 enum AksiUbahPesanan { diubah, dihapus }
 

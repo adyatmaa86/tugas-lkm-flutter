@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
-import 'data_dummy.dart';
-import 'menu.dart';
+import '../model/data_dummy.dart';
+import '../model/menu.dart';
 
 class ApiService {
   // true = pakai data dummy lokal, false = panggil API Laravel asli

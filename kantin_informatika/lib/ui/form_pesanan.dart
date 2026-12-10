@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import 'galat_api.dart';
-import 'kunci_idempoten.dart';
-import 'layanan_api.dart';
-import 'menu.dart';
-import 'model/draft_pesanan.dart';
+import '../service/galat_api.dart';
+import '../service/kunci_idempoten.dart';
+import '../service/layanan_api.dart';
+import '../model/menu.dart';
+import '../model/draft_pesanan.dart';
 
 class HasilPesanan {
   const HasilPesanan({required this.namaPemesan, required this.jumlahPorsi});
