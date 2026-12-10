@@ -70,6 +70,23 @@ class LayananApi {
         .toList();
   }
 
+  Future<List<Pesanan>> ambilRiwayat() async {
+    final tanggapan = await _kirim(() => http.get(
+          Uri.parse('$alamatDasar/api/pesanan'),
+          headers: {'Accept': 'application/json'},
+        ));
+
+    if (tanggapan.statusCode != 200) {
+      _lemparGalat(tanggapan);
+    }
+
+    final tubuh = jsonDecode(tanggapan.body) as Map<String, dynamic>;
+    final data = tubuh['data'] as List<dynamic>;
+    return data
+        .map((e) => Pesanan.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
   Future<Pesanan> kirimPesanan(
     DraftPesanan draft, {
     required String kunciIdempoten,

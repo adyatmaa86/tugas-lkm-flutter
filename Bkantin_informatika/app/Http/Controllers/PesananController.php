@@ -3,12 +3,36 @@
 namespace App\Http\Controllers;
 
 use App\Models\Menu;
+use App\Models\Pesanan;
 use Illuminate\Http\Request;
 
 class PesananController extends Controller
 {
+    public function index()
+    {
+        return response()->json([
+            'status' => 'berhasil',
+            'message' => 'Riwayat pesanan berhasil diambil',
+            'data' => Pesanan::latest()->get(),
+        ]);
+    }
+
     public function store(Request $request)
     {
+        $kunci = $request->header('X-Kunci-Idempoten');
+        if (!$kunci) {
+            return response()->json([
+                'message' => 'Header X-Kunci-Idempoten wajib diisi',
+            ], 422);
+        }
+
+        $sudahAda = Pesanan::where('kunci_idempoten', $kunci)->first();
+        if ($sudahAda) {
+            return response()->json([
+                'data' => $sudahAda,
+            ], 200);
+        }
+
         $validated = $request->validate([
             'nama_pembeli' => ['required', 'string', 'max:255'],
             'catatan' => ['nullable', 'string'],
@@ -28,13 +52,15 @@ class PesananController extends Controller
             $total += $menu->harga * $baris['porsi'];
         }
 
+        $pesanan = Pesanan::create([
+            'kunci_idempoten' => $kunci,
+            'nama_pembeli' => $validated['nama_pembeli'],
+            'catatan' => $validated['catatan'] ?? null,
+            'total' => $total,
+        ]);
+
         return response()->json([
-            'data' => [
-                'id' => time(),
-                'nama_pembeli' => $validated['nama_pembeli'],
-                'catatan' => $validated['catatan'] ?? null,
-                'total' => $total,
-            ],
+            'data' => $pesanan,
         ], 201);
     }
 }

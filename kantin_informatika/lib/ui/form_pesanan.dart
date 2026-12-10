@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../lokal/sumber_lokal_pesanan.dart';
+import '../repository/repositori_pesanan_api.dart';
 import '../service/galat_api.dart';
-import '../service/kunci_idempoten.dart';
 import '../service/layanan_api.dart';
 import '../model/menu.dart';
 import '../model/draft_pesanan.dart';
@@ -41,14 +42,26 @@ class _FormPesananState extends State<FormPesanan> {
     });
 
     try {
-      await LayananApi().kirimPesanan(
+      final repo = RepositoriPesananApi(
+        layanan: LayananApi(),
+        lokal: SumberLokalPesanan(),
+      );
+      final hasil = await repo.buatPesanan(
         DraftPesanan(
           namaPembeli: _namaPemesan,
           item: [ItemDraft(menuId: widget.menu.id, porsi: _jumlahPorsi)],
         ),
-        kunciIdempoten: buatKunciIdempoten(),
       );
       if (!mounted) return;
+      if (hasil.diantrekan) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Pesanan masuk antrean lokal (menunggu terkirim)'),
+          ),
+        );
+        Navigator.of(context).pop();
+        return;
+      }
       Navigator.of(context).pop<int>(_jumlahPorsi);
     } on GagalValidasi catch (e) {
       if (!mounted) return;

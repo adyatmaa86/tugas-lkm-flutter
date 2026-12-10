@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'halaman_keranjang.dart';
 import 'halaman_rinci_menu.dart';
+import 'halaman_riwayat.dart';
 import 'jalur.dart';
 import 'lencana_keranjang.dart';
 import '../main.dart';
@@ -26,6 +27,7 @@ class _HalamanUtamaState extends State<HalamanUtama> {
   List<Widget> get _isiTab => [
     HalamanMenu(onPilihMenu: _bukaRinciMenu),
     const HalamanKeranjang(),
+    const HalamanRiwayat(),
     const Center(child: Text('Halaman akun')),
   ];
 
@@ -59,6 +61,10 @@ class _HalamanUtamaState extends State<HalamanUtama> {
             label: 'Menu',
           ),
           NavigationDestination(icon: LencanaKeranjang(), label: 'Keranjang'),
+          NavigationDestination(
+            icon: Icon(Icons.receipt_long),
+            label: 'Riwayat',
+          ),
           NavigationDestination(icon: Icon(Icons.person), label: 'Akun'),
         ],
       ),

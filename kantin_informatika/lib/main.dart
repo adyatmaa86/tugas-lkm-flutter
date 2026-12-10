@@ -8,7 +8,9 @@ import 'ui/halaman_tentang.dart';
 import 'ui/halaman_utama.dart';
 import 'service/galat_api.dart';
 import 'ui/jalur.dart';
+import 'lokal/sumber_lokal.dart';
 import 'provider/keranjang_state.dart';
+import 'repository/repo_menu_api.dart';
 import 'service/layanan_api.dart';
 import 'ui/widget/kartu_galat.dart';
 import 'ui/widget/pesan_kosong.dart';
@@ -66,6 +68,8 @@ class _HalamanMenuState extends State<HalamanMenu> {
   KeadaanMuat _keadaan = KeadaanMuat.awal;
   List<Menu> _semuaMenu = const [];
   String? _pesanGalat;
+  bool _dariCache = false;
+  DateTime? _diperbaruiPada;
   String _kategoriTerpilih = 'semua';
   bool _tampilGrid = false;
 
@@ -83,12 +87,19 @@ class _HalamanMenuState extends State<HalamanMenu> {
     });
 
     try {
-      final hasil = await LayananApi().ambilMenu();
-      if (!mounted) return;
-      setState(() {
-        _semuaMenu = hasil;
-        _keadaan = KeadaanMuat.berhasil;
-      });
+      final repo = RepositoriMenuApi(
+        layanan: LayananApi(),
+        lokal: SumberLokalMenu(),
+      );
+      await for (final hasil in repo.pantauMenu()) {
+        if (!mounted) return;
+        setState(() {
+          _semuaMenu = hasil.daftar;
+          _dariCache = hasil.dariCache;
+          _diperbaruiPada = hasil.diperbaruiPada;
+          _keadaan = KeadaanMuat.berhasil;
+        });
+      }
     } on GagalJaringan catch (e) {
       _tandaiGagal(e.pesan);
     } on GagalKonflik catch (e) {
@@ -228,6 +239,36 @@ class _HalamanMenuState extends State<HalamanMenu> {
       return const PesanKosong(pesan: 'Menu tidak ditemukan');
     }
 
+    final konten = RefreshIndicator(
+      onRefresh: _muat,
+      child: _isiDaftarAtauGrid(hasil),
+    );
+    if (!_dariCache) return konten;
+
+    return Column(
+      children: [
+        Container(
+          width: double.infinity,
+          color: Colors.amber.shade100,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Text(
+            'Menampilkan data tersimpan per ${_format(_diperbaruiPada)}',
+            style: const TextStyle(fontSize: 13),
+          ),
+        ),
+        Expanded(child: konten),
+      ],
+    );
+  }
+
+  String _format(DateTime? waktu) {
+    if (waktu == null) return '-';
+    final jam = waktu.hour.toString().padLeft(2, '0');
+    final menit = waktu.minute.toString().padLeft(2, '0');
+    return 'pukul $jam.$menit';
+  }
+
+  Widget _isiDaftarAtauGrid(List<Menu> hasil) {
     if (_tampilGrid) {
       return LayoutBuilder(
         builder: (context, batasan) {
