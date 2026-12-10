@@ -70,6 +70,7 @@ class _HalamanMenuState extends State<HalamanMenu> {
   String? _pesanGalat;
   bool _dariCache = false;
   DateTime? _diperbaruiPada;
+  int _jumlahBuild = 0;
   String _kategoriTerpilih = 'semua';
   bool _tampilGrid = false;
 
@@ -147,10 +148,11 @@ class _HalamanMenuState extends State<HalamanMenu> {
 
   @override
   Widget build(BuildContext context) {
+    _jumlahBuild++;
     final hasil = menuTersaring;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Menu Kantin'),
+        title: Text('Menu Kantin (Build: $_jumlahBuild)'),
         actions: [
           IconButton(
             icon: const Icon(Icons.info_outline),
