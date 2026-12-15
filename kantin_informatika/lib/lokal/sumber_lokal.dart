@@ -16,6 +16,7 @@ class SumberLokalMenu {
         'kategori': m.kategori,
         'tersedia': m.tersedia ? 1 : 0,
         'catatan': m.catatan,
+        'foto': m.foto,
         'diperbarui_pada': waktu,
       });
     }
@@ -48,5 +49,6 @@ class SumberLokalMenu {
         kategori: b['kategori'] as String,
         tersedia: (b['tersedia'] as int) == 1,
         catatan: b['catatan'] as String?,
+        foto: b['foto'] as String?,
       );
 }

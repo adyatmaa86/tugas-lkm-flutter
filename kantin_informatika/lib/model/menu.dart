@@ -6,6 +6,7 @@ class Menu {
     required this.kategori,
     required this.tersedia,
     this.catatan,
+    this.foto,
   });
 
   final int id;
@@ -14,6 +15,7 @@ class Menu {
   final String kategori;
   final bool tersedia;
   final String? catatan;
+  final String? foto;
 
   factory Menu.fromJson(Map<String, dynamic> json) {
     return Menu(
@@ -23,6 +25,7 @@ class Menu {
       kategori: json['kategori'] as String,
       tersedia: json['tersedia'] as bool,
       catatan: json['catatan'] as String?,
+      foto: json['foto'] as String?,
     );
   }
 
@@ -33,6 +36,7 @@ class Menu {
       'kategori': kategori,
       'tersedia': tersedia,
       if (catatan != null) 'catatan': catatan,
+      if (foto != null) 'foto': foto,
     };
   }
 
@@ -43,6 +47,7 @@ class Menu {
     String? kategori,
     bool? tersedia,
     String? catatan,
+    String? foto,
   }) {
     return Menu(
       id: id ?? this.id,
@@ -51,6 +56,7 @@ class Menu {
       kategori: kategori ?? this.kategori,
       tersedia: tersedia ?? this.tersedia,
       catatan: catatan ?? this.catatan,
+      foto: foto ?? this.foto,
     );
   }
 }

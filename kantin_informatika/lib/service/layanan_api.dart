@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:http/http.dart' as http;
+import 'package:image_picker/image_picker.dart';
 import 'galat_api.dart';
 import '../konfigurasi.dart';
 import '../model/menu.dart';
@@ -107,5 +108,32 @@ class LayananApi {
     }
 
     _lemparGalat(tanggapan);
+  }
+
+  Future<String> unggahFoto(int idMenu, XFile foto) async {
+    final permintaan = http.MultipartRequest(
+      'POST',
+      Uri.parse('$alamatDasar/api/menu/$idMenu/foto'),
+    )
+      ..headers['Accept'] = 'application/json'
+      ..files.add(await http.MultipartFile.fromPath('foto', foto.path));
+
+    final respons = await http.Response.fromStream(
+      await permintaan.send().timeout(const Duration(seconds: 30)),
+    );
+    if (respons.statusCode != 200) _lemparGalat(respons);
+    return jsonDecode(respons.body)['data']['foto_url'] as String;
+  }
+
+  Future<void> simpanTokenPerangkat(String token, {int userId = 1}) async {
+    final tanggapan = await _kirim(() => http.post(
+          Uri.parse('$alamatDasar/api/perangkat'),
+          headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',
+          },
+          body: jsonEncode({'user_id': userId, 'token': token}),
+        ));
+    if (tanggapan.statusCode != 200) _lemparGalat(tanggapan);
   }
 }

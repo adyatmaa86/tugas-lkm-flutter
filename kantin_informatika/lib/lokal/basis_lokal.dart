@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
@@ -10,7 +11,7 @@ class BasisDataLokal {
     final folder = await getDatabasesPath();
     _db = await openDatabase(
       p.join(folder, 'kantin.db'),
-      version: 2,
+      version: 3,
       onCreate: (db, versi) async {
         await _buatTabelMenu(db);
         await _buatTabelAntrean(db);
@@ -18,6 +19,13 @@ class BasisDataLokal {
       onUpgrade: (db, lama, baru) async {
         if (lama < 2) {
           await _buatTabelAntrean(db);
+        }
+        if (lama < 3) {
+          try {
+            await db.execute('ALTER TABLE menu ADD COLUMN foto TEXT');
+          } on DatabaseException catch (e) {
+            debugPrint('Migrasi kolom foto dilewati: $e');
+          }
         }
       },
     );
@@ -33,6 +41,7 @@ class BasisDataLokal {
         kategori TEXT NOT NULL,
         tersedia INTEGER NOT NULL,
         catatan TEXT,
+        foto TEXT,
         diperbarui_pada INTEGER NOT NULL
       )
     ''');
@@ -52,4 +61,3 @@ class BasisDataLokal {
     ''');
   }
 }
-

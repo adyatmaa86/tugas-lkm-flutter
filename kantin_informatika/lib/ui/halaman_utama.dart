@@ -39,6 +39,22 @@ class _HalamanUtamaState extends State<HalamanUtama> {
           children: [
             const DrawerHeader(child: Text('Kantin Informatika')),
             ListTile(
+              leading: const Icon(Icons.photo_camera),
+              title: const Text('Foto Menu'),
+              onTap: () {
+                Navigator.of(context).pop();
+                Navigator.of(context).pushNamed(Jalur.fotoMenu);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.location_on),
+              title: const Text('Cek Lokasi'),
+              onTap: () {
+                Navigator.of(context).pop();
+                Navigator.of(context).pushNamed(Jalur.lokasi);
+              },
+            ),
+            ListTile(
               leading: const Icon(Icons.info_outline),
               title: const Text('Tentang'),
               onTap: () {

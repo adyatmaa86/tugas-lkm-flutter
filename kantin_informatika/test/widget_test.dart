@@ -1,17 +1,15 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
-import 'package:kantin_informatika/provider/keranjang_state.dart';
-import 'package:kantin_informatika/main.dart';
+import 'package:kantin_informatika/ui/halaman_tentang.dart';
 
 void main() {
-  testWidgets('Aplikasi Kantin memuat halaman menu utama', (WidgetTester tester) async {
+  testWidgets('HalamanTentang menampilkan informasi aplikasi', (WidgetTester tester) async {
     await tester.pumpWidget(
-      ChangeNotifierProvider<KeranjangState>(
-        create: (_) => KeranjangState(),
-        child: const AplikasiKantin(),
+      const MaterialApp(
+        home: HalamanTentang(),
       ),
     );
 
-    expect(find.text('Menu Kantin'), findsOneWidget);
+    expect(find.text('Aplikasi Kantin Informatika'), findsOneWidget);
   });
 }

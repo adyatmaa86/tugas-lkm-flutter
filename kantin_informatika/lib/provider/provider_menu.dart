@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../lokal/sumber_lokal.dart';
 import '../model/menu.dart';
+import '../repository/repo_menu.dart';
 import '../repository/repo_menu_api.dart';
 import '../service/galat_api.dart';
 import '../service/layanan_api.dart';
@@ -19,15 +20,17 @@ class ProviderMenu extends ChangeNotifier {
   bool get dariCache => _dariCache;
   DateTime? get diperbaruiPada => _diperbaruiPada;
 
-  final RepositoriMenuApi _repositori;
+  final RepositoriMenu _repositori;
 
   ProviderMenu({
+    RepositoriMenu? repositori,
     LayananApi? layanan,
     SumberLokalMenu? lokal,
-  }) : _repositori = RepositoriMenuApi(
-          layanan: layanan ?? LayananApi(),
-          lokal: lokal ?? SumberLokalMenu(),
-        );
+  }) : _repositori = repositori ??
+            RepositoriMenuApi(
+              layanan: layanan ?? LayananApi(),
+              lokal: lokal ?? SumberLokalMenu(),
+            );
 
   Future<void> muat() async {
     _keadaan = KeadaanMuat.memuat;

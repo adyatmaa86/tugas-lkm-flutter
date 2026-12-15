@@ -1,23 +1,36 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-// import 'model/data_dummy.dart';
+import 'firebase_options.dart';
+import 'halaman/halaman_foto_menu.dart';
+import 'halaman/halaman_lokasi.dart';
+import 'konfigurasi.dart';
+import 'layanan/layanan_notifikasi.dart';
+import 'lokal/sumber_lokal.dart';
 import 'model/menu.dart';
+import 'provider/keranjang_state.dart';
+import 'repository/repo_menu_api.dart';
+import 'service/galat_api.dart';
+import 'service/layanan_api.dart';
 import 'ui/halaman_rinci_menu.dart';
 import 'ui/halaman_tentang.dart';
 import 'ui/halaman_utama.dart';
-import 'service/galat_api.dart';
 import 'ui/jalur.dart';
-import 'lokal/sumber_lokal.dart';
-import 'provider/keranjang_state.dart';
-import 'repository/repo_menu_api.dart';
-import 'service/layanan_api.dart';
 import 'ui/widget/kartu_galat.dart';
 import 'ui/widget/pesan_kosong.dart';
 
 enum KeadaanMuat { awal, memuat, berhasil, gagal }
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  } catch (e) {
+    debugPrint('Firebase belum dikonfigurasi: $e');
+  }
   runApp(
     ChangeNotifierProvider<KeranjangState>(
       create: (_) => KeranjangState(),
@@ -34,10 +47,21 @@ class AplikasiKantin extends StatelessWidget {
     return MaterialApp(
       title: 'Kantin Informatika',
       debugShowCheckedModeBanner: false,
+      navigatorKey: kunciNavigasi,
+      scaffoldMessengerKey: kunciSnackbar,
       initialRoute: Jalur.utama,
       routes: {
         Jalur.utama: (context) => const HalamanUtama(),
         Jalur.tentang: (context) => const HalamanTentang(),
+        Jalur.fotoMenu: (context) => const HalamanFotoMenu(),
+        Jalur.lokasi: (context) => const HalamanLokasi(),
+        Jalur.pesanan: (context) {
+          final id = ModalRoute.of(context)?.settings.arguments;
+          return Scaffold(
+            appBar: AppBar(title: const Text('Detail Pesanan')),
+            body: Center(child: Text('Pesanan #${id ?? '-'}')),
+          );
+        },
         Jalur.rinci: (context) {
           final titipan = ModalRoute.of(context)?.settings.arguments;
 
@@ -79,6 +103,10 @@ class _HalamanMenuState extends State<HalamanMenu> {
     super.initState();
     _kataKunci = TextEditingController();
     _muat();
+    if (Firebase.apps.isNotEmpty) {
+      siapkanNotifikasi();
+      dengarkanNotifikasi();
+    }
   }
 
   Future<void> _muat() async {
@@ -155,6 +183,20 @@ class _HalamanMenuState extends State<HalamanMenu> {
         title: Text('Menu Kantin (Build: $_jumlahBuild)'),
         actions: [
           IconButton(
+            icon: const Icon(Icons.photo_camera),
+            tooltip: 'Foto Menu',
+            onPressed: () {
+              Navigator.of(context).pushNamed(Jalur.fotoMenu);
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.location_on),
+            tooltip: 'Cek Lokasi',
+            onPressed: () {
+              Navigator.of(context).pushNamed(Jalur.lokasi);
+            },
+          ),
+          IconButton(
             icon: const Icon(Icons.info_outline),
             onPressed: () {
               Navigator.of(context).pushNamed(Jalur.tentang);
@@ -193,7 +235,6 @@ class _HalamanMenuState extends State<HalamanMenu> {
               },
             ),
           ),
-          // ── L2: pilihan kategori ─────────────────────────────────
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
             child: Wrap(
@@ -274,39 +315,39 @@ class _HalamanMenuState extends State<HalamanMenu> {
     if (_tampilGrid) {
       return LayoutBuilder(
         builder: (context, batasan) {
-                      final jumlahKolom = batasan.maxWidth < 360
-                          ? 1
-                          : batasan.maxWidth < 600
-                          ? 2
-                          : batasan.maxWidth < 900
-                          ? 3
-                          : 4;
-                      final rasio = jumlahKolom == 1 ? 2.5 : 1.3;
-                      return GridView.builder(
-                        padding: const EdgeInsets.all(12),
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: jumlahKolom,
-                          crossAxisSpacing: 12,
-                          mainAxisSpacing: 12,
-                          childAspectRatio: rasio,
-                        ),
-                        itemCount: hasil.length,
-                        itemBuilder: (context, indeks) {
-                          return GestureDetector(
-                            onTap: () {
-                              if (widget.onPilihMenu != null) {
-                                widget.onPilihMenu!(hasil[indeks]);
-                              } else {
-                                Navigator.of(context).pushNamed(
-                                  Jalur.rinci,
-                                  arguments: hasil[indeks],
-                                );
-                              }
-                            },
-                            child: _KartuMenuPetak(menu: hasil[indeks]),
-                          );
-                        },
-                      );
+          final jumlahKolom = batasan.maxWidth < 360
+              ? 1
+              : batasan.maxWidth < 600
+              ? 2
+              : batasan.maxWidth < 900
+              ? 3
+              : 4;
+          final rasio = jumlahKolom == 1 ? 2.5 : 1.3;
+          return GridView.builder(
+            padding: const EdgeInsets.all(12),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: jumlahKolom,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+              childAspectRatio: rasio,
+            ),
+            itemCount: hasil.length,
+            itemBuilder: (context, indeks) {
+              return GestureDetector(
+                onTap: () {
+                  if (widget.onPilihMenu != null) {
+                    widget.onPilihMenu!(hasil[indeks]);
+                  } else {
+                    Navigator.of(context).pushNamed(
+                      Jalur.rinci,
+                      arguments: hasil[indeks],
+                    );
+                  }
+                },
+                child: _KartuMenuPetak(menu: hasil[indeks]),
+              );
+            },
+          );
         },
       );
     }
@@ -384,11 +425,7 @@ class _KartuMenuPetak extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Icon(
-              menu.kategori == 'minuman' ? Icons.local_cafe : Icons.restaurant,
-              size: 28,
-              color: const Color(0xFF0E7A70),
-            ),
+            _ikonAtauFotoMenu(menu, 28),
             Text(
               menu.nama,
               maxLines: 2,
@@ -405,93 +442,6 @@ class _KartuMenuPetak extends StatelessWidget {
                 ),
               ],
             ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _FormPesanan extends StatefulWidget {
-  const _FormPesanan({required this.menu, required this.onPesan});
-
-  final Menu menu;
-  final void Function(String nama, int porsi) onPesan;
-
-  @override
-  State<_FormPesanan> createState() => _FormPesananState();
-}
-
-class _FormPesananState extends State<_FormPesanan> {
-  final _kunciForm = GlobalKey<FormState>();
-  String _namaPemesan = '';
-  int _jumlahPorsi = 1;
-
-  void _simpan() {
-    if (_kunciForm.currentState!.validate()) {
-      _kunciForm.currentState!.save();
-      widget.onPesan(_namaPemesan, _jumlahPorsi);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Form(
-        key: _kunciForm,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Pesan ${widget.menu.nama}',
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              decoration: const InputDecoration(
-                labelText: 'Nama pemesan',
-                border: OutlineInputBorder(),
-              ),
-              validator: (nilai) {
-                if (nilai == null || nilai.trim().isEmpty) {
-                  return 'Nama wajib diisi';
-                }
-                if (nilai.trim().length < 3) {
-                  return 'Nama minimal 3 huruf';
-                }
-                return null;
-              },
-              onSaved: (nilai) {
-                _namaPemesan = (nilai ?? '').trim();
-              },
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              decoration: const InputDecoration(
-                labelText: 'Jumlah porsi',
-                border: OutlineInputBorder(),
-              ),
-              keyboardType: TextInputType.number,
-              validator: (nilai) {
-                if (nilai == null || nilai.trim().isEmpty) {
-                  return 'Jumlah porsi wajib diisi';
-                }
-                final angka = int.tryParse(nilai.trim());
-                if (angka == null) {
-                  return 'Isi dengan angka saja';
-                }
-                if (angka < 1 || angka > 10) {
-                  return 'Pesanan 1 sampai 10 porsi';
-                }
-                return null;
-              },
-              onSaved: (nilai) {
-                _jumlahPorsi = int.parse(nilai!.trim());
-              },
-            ),
-            const SizedBox(height: 12),
-            FilledButton(onPressed: _simpan, child: const Text('Pesan')),
           ],
         ),
       ),
@@ -516,15 +466,8 @@ class KartuMenu extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           child: Row(
             children: [
-              Icon(
-                menu.kategori == 'minuman'
-                    ? Icons.local_cafe
-                    : Icons.restaurant,
-                size: 36,
-                color: const Color(0xFF0E7A70),
-              ),
+              _ikonAtauFotoMenu(menu, 36),
               const SizedBox(width: 12),
-
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -569,4 +512,23 @@ class KartuMenu extends StatelessWidget {
       ),
     );
   }
+}
+
+Widget _ikonAtauFotoMenu(Menu menu, double ukuran) {
+  final ikon = Icon(
+    menu.kategori == 'minuman' ? Icons.local_cafe : Icons.restaurant,
+    size: ukuran,
+    color: const Color(0xFF0E7A70),
+  );
+  if (menu.foto == null || menu.foto!.isEmpty) return ikon;
+  return ClipRRect(
+    borderRadius: BorderRadius.circular(8),
+    child: Image.network(
+      '$alamatDasar/storage/${menu.foto}',
+      width: ukuran + 12,
+      height: ukuran + 12,
+      fit: BoxFit.cover,
+      errorBuilder: (_, _, _) => ikon,
+    ),
+  );
 }
