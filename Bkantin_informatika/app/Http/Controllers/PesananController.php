@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Menu;
 use App\Models\Pesanan;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 class PesananController extends Controller
 {
@@ -52,12 +53,20 @@ class PesananController extends Controller
             $total += $menu->harga * $baris['porsi'];
         }
 
-        $pesanan = Pesanan::create([
+        $atribut = [
             'kunci_idempoten' => $kunci,
             'nama_pembeli' => $validated['nama_pembeli'],
             'catatan' => $validated['catatan'] ?? null,
             'total' => $total,
-        ]);
+        ];
+        if (Schema::hasColumn('pesanans', 'user_id')) {
+            $atribut['user_id'] = 1;
+        }
+        if (Schema::hasColumn('pesanans', 'status')) {
+            $atribut['status'] = 'menunggu';
+        }
+
+        $pesanan = Pesanan::create($atribut);
 
         return response()->json([
             'data' => $pesanan,

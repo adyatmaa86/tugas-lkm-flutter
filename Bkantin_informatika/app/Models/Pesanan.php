@@ -11,5 +11,7 @@ class Pesanan extends Model
         'nama_pembeli',
         'catatan',
         'total',
+        'user_id',
+        'status',
     ];
 }

@@ -12,6 +12,7 @@ class Menu extends Model
         'kategori',
         'tersedia',
         'catatan',
+        'foto',
     ];
 
     protected $casts = [
