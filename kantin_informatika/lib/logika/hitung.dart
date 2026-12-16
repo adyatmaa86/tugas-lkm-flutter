@@ -6,4 +6,4 @@ class ItemPesanan {
 }
 
 int hitungTotal(List<ItemPesanan> isi, {int ongkir = 0}) =>
-    isi.fold<int>(0, (jml, i) => jml + i.harga * i.jumlah) + ongkir;
+    isi.fold<int>(0, (jml, i) => jml + i.harga) + ongkir;
