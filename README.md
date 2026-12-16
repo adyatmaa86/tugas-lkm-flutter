@@ -1,5 +1,7 @@
 # Kantin Informatika (PAPB Pertemuan 10)
 
+![Periksa Aplikasi](https://github.com/adyatmaa86/tugas-lkm-flutter/actions/workflows/periksa.yml/badge.svg)
+
 Aplikasi pemesanan kantin **offline-first** menggunakan **Flutter** (`kantin_informatika`) dan **Laravel** (`Bkantin_informatika`).
 
 ---
